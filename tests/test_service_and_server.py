@@ -207,3 +207,26 @@ def test_history_endpoint(client):
     sid = client.post("/api/chat", json={"message": "hi"}).json()["session_id"]
     data = client.get(f"/api/history?session_id={sid}").json()
     assert [m["role"] for m in data["messages"]] == ["customer", "bot"] and data["paused"] is False
+
+
+def test_daily_cap_and_root_redirect(client, monkeypatch):
+    import server
+    monkeypatch.setattr(server, "DAILY_MESSAGE_CAP", 1)
+    monkeypatch.setattr(server, "RATE_LIMIT_PER_MIN", 100)
+    server._daily.update(day="", count=0)
+    assert client.post("/api/chat", json={"message": "hi"}).json()["reply"] == "reply 0"
+    assert "daily message limit" in client.post("/api/chat", json={"message": "again"}).json()["reply"]
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code in (302, 307) and r.headers["location"] == "/demo"
+
+
+def test_trust_proxy_uses_forwarded_ip(client, monkeypatch):
+    import server
+    monkeypatch.setattr(server, "TRUST_PROXY", True)
+    monkeypatch.setattr(server, "RATE_LIMIT_PER_MIN", 1)
+    server._hits.clear()
+    a = {"x-forwarded-for": "1.1.1.1, 10.0.0.1"}
+    b = {"x-forwarded-for": "2.2.2.2"}
+    assert client.post("/api/chat", json={"message": "x"}, headers=a).status_code == 200
+    assert client.post("/api/chat", json={"message": "x"}, headers=b).status_code == 200   # different visitor
+    assert client.post("/api/chat", json={"message": "x"}, headers=a).status_code == 429

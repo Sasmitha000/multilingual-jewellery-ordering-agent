@@ -61,6 +61,13 @@ python -m evals.run_evals         # live evaluation (uses your API quota)
   **hand it back to the bot** when done. While staff own a chat, the bot stays silent.
 - **Style questions are not handoffs:** "something for a black dress" gets up to 3 in-stock suggestions from the catalogue.
 
+## Deploy a free public demo (Render)
+`render.yaml` describes the service. On render.com: **New → Blueprint →** pick this repo, then enter
+`GEMINI_API_KEY` and `ADMIN_TOKEN` when asked. The demo page is at `/demo` (the root redirects there).
+Protections on by default in the blueprint: per-visitor rate limit (real IP via `TRUST_PROXY=1`), a daily
+message cap with a polite "demo limit" reply, synthetic catalogue only. Free instances sleep when idle,
+so the first request can be slow, and the chat database resets when the instance restarts.
+
 ## WhatsApp (Cloud API)
 `POST /webhooks/whatsapp` receives messages (Meta's `X-Hub-Signature-256` is verified, duplicate deliveries
 are dropped, Meta gets an immediate 200 and the reply is sent in the background). Staff replies from the inbox

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from assistant.config import settings
@@ -26,6 +26,12 @@ from integrations import whatsapp
 
 WEB = Path(__file__).parent / "web"
 RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "20"))
+# Public demo protection: total customer messages per UTC day (0 = unlimited) and whether to trust
+# the hosting platform's X-Forwarded-For header for the visitor's IP (set TRUST_PROXY=1 on Render).
+DAILY_MESSAGE_CAP = int(os.environ.get("DAILY_MESSAGE_CAP", "0"))
+TRUST_PROXY = os.environ.get("TRUST_PROXY", "0") == "1"
+DEMO_LIMIT_REPLY = ("This public demo has reached its daily message limit (it runs on a free AI quota). "
+                    "Please try again tomorrow, or run it locally from the GitHub repo.")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 
@@ -49,6 +55,27 @@ def service() -> ChatService:
 
 # ---------- simple per-IP rate limit (protects your free API quota from abuse) ----------
 _hits = defaultdict(deque)
+_daily = {"day": "", "count": 0}
+
+
+def _client_ip(request: Request) -> str:
+    if TRUST_PROXY:
+        fwd = request.headers.get("x-forwarded-for", "")
+        if fwd:
+            return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _daily_cap_reached() -> bool:
+    if DAILY_MESSAGE_CAP <= 0:
+        return False
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    if _daily["day"] != today:
+        _daily.update(day=today, count=0)
+    if _daily["count"] >= DAILY_MESSAGE_CAP:
+        return True
+    _daily["count"] += 1
+    return False
 
 
 def _rate_limit(ip):
@@ -73,8 +100,10 @@ def health():
 
 @app.post("/api/chat")
 def chat(body: ChatIn, request: Request):
-    _rate_limit(request.client.host if request.client else "unknown")
+    _rate_limit(_client_ip(request))
     sid = body.session_id or ChatService.new_user_id()
+    if _daily_cap_reached():
+        return {"session_id": sid, "reply": DEMO_LIMIT_REPLY, "handed_off": False, "last_id": 0}
     r = service().handle("web", sid, body.message)
     return {"session_id": sid, "reply": r.text, "handed_off": r.handed_off, "last_id": r.last_id}
 
@@ -93,6 +122,11 @@ def new_staff_messages(session_id: str = Query(pattern=r"^[a-f0-9]{32}$"), after
     msgs = service().transcript("web", session_id, after_id=after, roles=("staff",))
     return {"messages": [{"id": m["id"], "text": m["text"]} for m in msgs],
             "paused": service().is_paused("web", session_id)}
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/demo")
 
 
 @app.get("/widget.js")

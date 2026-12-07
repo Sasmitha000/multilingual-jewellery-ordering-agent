@@ -1,0 +1,27 @@
+# One-click deploy on Render's free plan (Dashboard -> New -> Blueprint -> pick this repo).
+# Secrets (GEMINI_API_KEY, ADMIN_TOKEN) are entered in the Render dashboard, never in this file.
+services:
+  - type: web
+    name: jewellery-ordering-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: ASSISTANT_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DAILY_MESSAGE_CAP
+        value: "300"
+      - key: RATE_LIMIT_PER_MIN
+        value: "10"
+      - key: ALLOWED_ORIGINS
+        value: "*"
