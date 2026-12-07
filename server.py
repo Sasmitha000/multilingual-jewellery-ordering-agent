@@ -8,19 +8,21 @@ Add to any client website (WordPress: a "Custom HTML" block or footer script):
   <script src="https://YOUR-SERVER/widget.js" data-store-name="Store Name" defer></script>
 """
 import hmac
+import json
 import os
 import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from assistant.config import settings
 from assistant.notify import telegram_notifier
 from assistant.service import MAX_MESSAGE_CHARS, ChatService
+from integrations import whatsapp
 
 WEB = Path(__file__).parent / "web"
 RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "20"))
@@ -39,6 +41,9 @@ def service() -> ChatService:
     if _service is None:
         _service = ChatService(settings.catalog_path, os.environ.get("DB_PATH", "data/conversations.db"),
                                notifier=telegram_notifier())
+        wa = whatsapp.client_from_env()
+        if wa:
+            _service.outbound["whatsapp"] = wa.send_text   # staff replies from the inbox go out on WhatsApp
     return _service
 
 
@@ -141,7 +146,13 @@ def admin_reply(body: StaffMessage, x_admin_token: str = Header(default="")):
     if not body.text.strip():
         raise HTTPException(422, "Empty message")
     service().take_over(body.channel, body.user_id)       # replying means the bot stays quiet
-    return {"ok": True, "id": service().staff_reply(body.channel, body.user_id, body.text)}
+    try:
+        msg_id = service().staff_reply(body.channel, body.user_id, body.text)
+    except whatsapp.WhatsAppError as exc:
+        # Most common cause: more than 24 hours since the customer's last message.
+        raise HTTPException(502, f"WhatsApp did not accept the message ({exc}). "
+                                 "If the customer last wrote over 24 hours ago, call them instead.")
+    return {"ok": True, "id": msg_id}
 
 
 @app.post("/admin/api/takeover")
@@ -161,3 +172,50 @@ def admin_conversations(x_admin_token: str = Header(default="")):
 def admin_drafts(x_admin_token: str = Header(default="")):
     _check_admin(x_admin_token)
     return service().list_drafts()
+
+
+# ---------- WhatsApp Cloud API webhook ----------
+_seen = whatsapp.SeenIds()
+
+
+@app.get("/webhooks/whatsapp")
+def whatsapp_verify(request: Request):
+    """Meta calls this once when you save the webhook URL, to check you own it."""
+    q = request.query_params
+    expected = os.environ.get("WHATSAPP_VERIFY_TOKEN", "")
+    if q.get("hub.mode") == "subscribe" and expected and hmac.compare_digest(q.get("hub.verify_token", ""), expected):
+        return PlainTextResponse(q.get("hub.challenge", ""))
+    raise HTTPException(403, "Verification failed")
+
+
+def _answer_whatsapp(msg: dict):
+    client = whatsapp.client_from_env()
+    if client is None:
+        return
+    print(f"[whatsapp] message from ...{(msg['from'] or '')[-4:]} ({msg['type']})", flush=True)
+    client.mark_read(msg["id"])
+    if not msg["text"]:
+        client.send_text(msg["from"], whatsapp.UNSUPPORTED_REPLY)
+        return
+    reply = service().handle("whatsapp", msg["from"], msg["text"], display_name=msg.get("name"))
+    if reply.text:
+        try:
+            client.send_text(msg["from"], reply.text)
+        except whatsapp.WhatsAppError as exc:
+            print(f"[whatsapp] send to ...{msg['from'][-4:]} failed: {exc}", flush=True)
+
+
+@app.post("/webhooks/whatsapp")
+async def whatsapp_webhook(request: Request, background: BackgroundTasks):
+    raw = await request.body()
+    if not whatsapp.verify_signature(os.environ.get("WHATSAPP_APP_SECRET", ""), raw,
+                                     request.headers.get("x-hub-signature-256", "")):
+        raise HTTPException(401, "Bad signature")
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        raise HTTPException(400, "Bad JSON")
+    for msg in whatsapp.parse_messages(payload):
+        if msg["from"] and _seen.add(msg["id"]):
+            background.add_task(_answer_whatsapp, msg)   # reply after Meta gets its fast 200
+    return {"ok": True}

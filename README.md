@@ -2,11 +2,12 @@
 
 A tool-using AI agent that answers customer questions and prepares **draft orders** for jewellery stores,
 in **English, Sinhala, Tamil and Singlish**. It plugs into a store's **website (chat widget)** and reads the
-store's **WooCommerce** catalogue. A WhatsApp channel is in progress.
+store's **WooCommerce** catalogue. A **WhatsApp** (Cloud API) channel uses the same agent.
 
-> **Status:** core agent, evaluation suite, web server, website chat widget, staff inbox and WooCommerce
-> catalogue sync are built and unit-tested. Not yet piloted with a real store. No real customer data is in
-> this repository.
+> **Status:** the agent, evaluation suite, web server, website chat widget and staff inbox are built and
+> tested end to end on a local demo store (66 offline unit tests). The WhatsApp channel and WooCommerce sync are
+> built and unit-tested; WhatsApp has received live messages through Meta's webhook, and a full live reply test
+> is pending. Not yet piloted with a real store. No real customer data is in this repository.
 
 ## Why this exists
 Most "AI agent" demos let the model say anything. In retail, a wrong price or an invented product costs real
@@ -20,7 +21,7 @@ money, so this project is built around **grounding and measurement**:
 ## Architecture
 ```
 Website widget (web/widget.js) ──► POST /api/chat ─┐
-WhatsApp Cloud API webhook (next) ─────────────────┤
+WhatsApp Cloud API webhook ────────────────────────┤
 CLI simulator (cli.py) ────────────────────────────┤
                                                    ▼
                        ChatService (assistant/service.py)
@@ -57,6 +58,14 @@ python -m evals.run_evals         # live evaluation (uses your API quota)
   inside the customer's website chat** (the widget picks the reply up), **take over** any live chat, and
   **hand it back to the bot** when done. While staff own a chat, the bot stays silent.
 - **Style questions are not handoffs:** "something for a black dress" gets up to 3 in-stock suggestions from the catalogue.
+
+## WhatsApp (Cloud API)
+`POST /webhooks/whatsapp` receives messages (Meta's `X-Hub-Signature-256` is verified, duplicate deliveries
+are dropped, Meta gets an immediate 200 and the reply is sent in the background). Staff replies from the inbox
+go out on WhatsApp. Non-text messages get a polite "text only" reply. WhatsApp only allows free-form
+replies within 24 hours of the customer's last message; the inbox reports when Meta refuses one.
+Local testing: run the server, expose it with a free tunnel (`cloudflared tunnel --url http://localhost:8000`)
+and set the webhook URL to `<tunnel URL>/webhooks/whatsapp` in the Meta app.
 
 ## Add it to a store's website
 One line in the site footer (WordPress: a *Custom HTML* block, or a footer-scripts plugin):
@@ -103,7 +112,8 @@ unbiased number. Raw reports are in `evals/reports/`.
 - Free Gemini tier: Google may use free-tier content to improve its products, so it is for **synthetic data only**. Real customers need a paid key.
 
 ## Roadmap
-1. WhatsApp Cloud API channel (webhook + signature check) using the same `ChatService`.
+0. Author's line-by-line code review and own improvements (Singlish checks and examples, cases from real customer messages); update the AI-use section.
+1. Message templates for replies outside WhatsApp's 24-hour window.
 2. Free deployment for the demo; pilot with one store (written consent, no personal data in this repo).
 3. 100+ multi-turn cases written with native speakers; held-out set reported separately.
 4. Semantic search, PII redaction in logs, cost and latency dashboard.
@@ -112,6 +122,11 @@ unbiased number. Raw reports are in `evals/reports/`.
 Synthetic data only in this repo. `data/conversations.db` holds chat logs and order details and is
 git-ignored. A pilot must use the store's consent process and a defined retention period.
 
-## AI-use disclosure
-_Edit before publishing:_ state which parts were written with AI assistance and which decisions,
-evaluation design, testing and client work were yours.
+## How this was built (AI-use disclosure)
+Most of the code was written with an AI coding assistant (Claude), working from my requirements and logic.
+My part: the product idea (from my agency's WhatsApp "Chat to Order" client work), the requirements and
+design decisions (server-side pricing, code-enforced confirmation, staff handoff with contact capture,
+zero-cost stack), running every change and every live evaluation on my machine, finding the failures shown
+above, choosing the fixes, and checking the Sinhala and Singlish replies as a native speaker.
+A full line-by-line review of the code, with improvements of my own, is in progress; this section will
+list those changes when they land.

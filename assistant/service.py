@@ -155,11 +155,10 @@ class ChatService:
         text = (text or "").strip()[:MAX_MESSAGE_CHARS]
         if not text:
             raise ValueError("empty message")
-        msg_id = self._log(channel, user_id, "staff", text)
         send = self.outbound.get(channel)
         if send:
-            send(user_id, text)           # push channels (WhatsApp); the web widget polls instead
-        return msg_id
+            send(user_id, text)           # push channels (WhatsApp); raises if it could not be delivered
+        return self._log(channel, user_id, "staff", text)   # the web widget polls for this
 
     # ---------- sessions ----------
     def _session(self, channel, user_id):
@@ -179,7 +178,7 @@ class ChatService:
         return uuid.uuid4().hex
 
     # ---------- main entry point ----------
-    def handle(self, channel: str, user_id: str, text: str) -> Reply:
+    def handle(self, channel: str, user_id: str, text: str, display_name: str = None) -> Reply:
         text = (text or "").strip()[:MAX_MESSAGE_CHARS]
         if not text:
             return Reply("")
@@ -211,6 +210,8 @@ class ChatService:
             new_handoffs = s.runner.handoffs[handoffs_before:]
 
         for h in new_handoffs:
+            if channel == "whatsapp":     # the WhatsApp id is the customer's number
+                h = {**h, "phone": h.get("phone") or user_id, "customer_name": h.get("customer_name") or display_name}
             # The handoff reply itself already told the customer, so this handoff counts as acknowledged.
             self._exec("INSERT INTO handoffs (ts, channel, user_id, reason, summary, customer_name, phone, acked) "
                        "VALUES (?,?,?,?,?,?,?,1)", (time.time(), channel, user_id, h.get("reason"),
