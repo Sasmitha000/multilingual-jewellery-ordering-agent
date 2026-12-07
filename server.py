@@ -1,0 +1,163 @@
+"""HTTP server: website chat widget API + staff inbox.
+
+Run locally:   uvicorn server:app --port 8000
+Then open:     http://127.0.0.1:8000/demo      (a fake store page with the chat bubble)
+               http://127.0.0.1:8000/admin     (staff inbox, needs ADMIN_TOKEN)
+
+Add to any client website (WordPress: a "Custom HTML" block or footer script):
+  <script src="https://YOUR-SERVER/widget.js" data-store-name="Store Name" defer></script>
+"""
+import hmac
+import os
+import time
+from collections import defaultdict, deque
+from pathlib import Path
+
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse
+from pydantic import BaseModel, Field
+
+from assistant.config import settings
+from assistant.notify import telegram_notifier
+from assistant.service import MAX_MESSAGE_CHARS, ChatService
+
+WEB = Path(__file__).parent / "web"
+RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "20"))
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+
+app = FastAPI(title="Jewellery ordering assistant", docs_url=None, redoc_url=None)
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type", "X-Admin-Token"])
+
+_service = None
+
+
+def service() -> ChatService:
+    global _service
+    if _service is None:
+        _service = ChatService(settings.catalog_path, os.environ.get("DB_PATH", "data/conversations.db"),
+                               notifier=telegram_notifier())
+    return _service
+
+
+# ---------- simple per-IP rate limit (protects your free API quota from abuse) ----------
+_hits = defaultdict(deque)
+
+
+def _rate_limit(ip):
+    now, q = time.time(), _hits[ip]
+    while q and now - q[0] > 60:
+        q.popleft()
+    if len(q) >= RATE_LIMIT_PER_MIN:
+        raise HTTPException(429, "Too many messages. Please wait a minute.")
+    q.append(now)
+
+
+# ---------- public API ----------
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
+    session_id: str | None = Field(default=None, max_length=64, pattern=r"^[a-f0-9]{32}$")
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "provider": settings.provider, "model": settings.model}
+
+
+@app.post("/api/chat")
+def chat(body: ChatIn, request: Request):
+    _rate_limit(request.client.host if request.client else "unknown")
+    sid = body.session_id or ChatService.new_user_id()
+    r = service().handle("web", sid, body.message)
+    return {"session_id": sid, "reply": r.text, "handed_off": r.handed_off, "last_id": r.last_id}
+
+
+@app.get("/api/history")
+def history(session_id: str = Query(pattern=r"^[a-f0-9]{32}$")):
+    """Lets the widget show the earlier conversation after a page reload."""
+    msgs = service().transcript("web", session_id)[-40:]
+    return {"messages": [{"id": m["id"], "role": m["role"], "text": m["text"]} for m in msgs],
+            "paused": service().is_paused("web", session_id)}
+
+
+@app.get("/api/messages")
+def new_staff_messages(session_id: str = Query(pattern=r"^[a-f0-9]{32}$"), after: int = 0):
+    """The widget polls this while a person from the team is handling the chat."""
+    msgs = service().transcript("web", session_id, after_id=after, roles=("staff",))
+    return {"messages": [{"id": m["id"], "text": m["text"]} for m in msgs],
+            "paused": service().is_paused("web", session_id)}
+
+
+@app.get("/widget.js")
+def widget_js():
+    return FileResponse(WEB / "widget.js", media_type="application/javascript")
+
+
+@app.get("/demo", response_class=HTMLResponse)
+def demo():
+    return FileResponse(WEB / "demo.html")
+
+
+# ---------- staff inbox ----------
+def _check_admin(token):
+    if not ADMIN_TOKEN:
+        raise HTTPException(503, "Set ADMIN_TOKEN in .env to enable the staff inbox.")
+    if not token or not hmac.compare_digest(token, ADMIN_TOKEN):
+        raise HTTPException(401, "Wrong admin token.")
+
+
+@app.get("/admin", response_class=HTMLResponse)
+def admin_page():
+    return FileResponse(WEB / "admin.html")
+
+
+@app.get("/admin/api/handoffs")
+def admin_handoffs(status: str = "open", x_admin_token: str = Header(default="")):
+    _check_admin(x_admin_token)
+    out = service().list_handoffs(status)
+    for h in out:
+        h["transcript"] = service().transcript(h["channel"], h["user_id"])[-20:]
+    return out
+
+
+@app.post("/admin/api/handoffs/{handoff_id}/resolve")
+def admin_resolve(handoff_id: int, x_admin_token: str = Header(default="")):
+    _check_admin(x_admin_token)
+    service().resolve_handoff(handoff_id)
+    return {"ok": True}
+
+
+class StaffMessage(BaseModel):
+    channel: str = Field(pattern=r"^[a-z]{2,20}$")
+    user_id: str = Field(min_length=1, max_length=64)
+    text: str = Field(default="", max_length=MAX_MESSAGE_CHARS)
+
+
+@app.post("/admin/api/reply")
+def admin_reply(body: StaffMessage, x_admin_token: str = Header(default="")):
+    _check_admin(x_admin_token)
+    if not body.text.strip():
+        raise HTTPException(422, "Empty message")
+    service().take_over(body.channel, body.user_id)       # replying means the bot stays quiet
+    return {"ok": True, "id": service().staff_reply(body.channel, body.user_id, body.text)}
+
+
+@app.post("/admin/api/takeover")
+def admin_takeover(body: StaffMessage, x_admin_token: str = Header(default="")):
+    _check_admin(x_admin_token)
+    service().take_over(body.channel, body.user_id)
+    return {"ok": True}
+
+
+@app.get("/admin/api/conversations")
+def admin_conversations(x_admin_token: str = Header(default="")):
+    _check_admin(x_admin_token)
+    return service().recent_conversations()
+
+
+@app.get("/admin/api/drafts")
+def admin_drafts(x_admin_token: str = Header(default="")):
+    _check_admin(x_admin_token)
+    return service().list_drafts()

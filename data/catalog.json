@@ -1,0 +1,636 @@
+{
+  "meta": {
+    "currency": "LKR",
+    "gold_rate_lkr_per_gram": {
+      "22": 30000,
+      "18": 24500
+    },
+    "note": "SYNTHETIC placeholder rates for testing only. Set real rates per store."
+  },
+  "products": [
+    {
+      "id": "JW-001",
+      "name": "Solitaire Band (cubic zirconia)",
+      "category": "ring",
+      "karat": 18,
+      "stone": "cubic zirconia",
+      "description": "18kt gold solitaire band set with cubic zirconia",
+      "gold_weight_g": 6.4,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 3000,
+      "stock": {
+        "6": 0,
+        "7": 0,
+        "8": 5,
+        "9": 0,
+        "10": 5
+      }
+    },
+    {
+      "id": "JW-002",
+      "name": "Halo Ring (cubic zirconia)",
+      "category": "ring",
+      "karat": 18,
+      "stone": "cubic zirconia",
+      "description": "18kt gold halo ring set with cubic zirconia",
+      "gold_weight_g": 4.5,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 3000,
+      "stock": {
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 3,
+        "10": 3
+      }
+    },
+    {
+      "id": "JW-003",
+      "name": "Halo Ring",
+      "category": "ring",
+      "karat": 18,
+      "stone": "none",
+      "description": "18kt gold halo ring",
+      "gold_weight_g": 4.5,
+      "making_charge_pct": 15,
+      "stone_price_lkr": 0,
+      "stock": {
+        "6": 3,
+        "7": 1,
+        "8": 0,
+        "9": 0,
+        "10": 5
+      }
+    },
+    {
+      "id": "JW-004",
+      "name": "Classic Signet (moonstone)",
+      "category": "ring",
+      "karat": 22,
+      "stone": "moonstone",
+      "description": "22kt gold classic signet set with moonstone",
+      "gold_weight_g": 2.9,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 15000,
+      "stock": {
+        "6": 0,
+        "7": 0,
+        "8": 2,
+        "9": 0,
+        "10": 1
+      }
+    },
+    {
+      "id": "JW-005",
+      "name": "Solitaire Band (blue sapphire)",
+      "category": "ring",
+      "karat": 22,
+      "stone": "blue sapphire",
+      "description": "22kt gold solitaire band set with blue sapphire",
+      "gold_weight_g": 6.4,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 120000,
+      "stock": {
+        "6": 2,
+        "7": 0,
+        "8": 3,
+        "9": 1,
+        "10": 5
+      }
+    },
+    {
+      "id": "JW-006",
+      "name": "Halo Ring (pearl)",
+      "category": "ring",
+      "karat": 22,
+      "stone": "pearl",
+      "description": "22kt gold halo ring set with pearl",
+      "gold_weight_g": 3.2,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "6": 0,
+        "7": 5,
+        "8": 0,
+        "9": 1,
+        "10": 0
+      }
+    },
+    {
+      "id": "JW-007",
+      "name": "Twist Band (ruby)",
+      "category": "ring",
+      "karat": 18,
+      "stone": "ruby",
+      "description": "18kt gold twist band set with ruby",
+      "gold_weight_g": 3.7,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 45000,
+      "stock": {
+        "6": 0,
+        "7": 1,
+        "8": 1,
+        "9": 0,
+        "10": 5
+      }
+    },
+    {
+      "id": "JW-008",
+      "name": "Halo Ring (blue sapphire)",
+      "category": "ring",
+      "karat": 18,
+      "stone": "blue sapphire",
+      "description": "18kt gold halo ring set with blue sapphire",
+      "gold_weight_g": 5.8,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 120000,
+      "stock": {
+        "6": 0,
+        "7": 2,
+        "8": 2,
+        "9": 1,
+        "10": 5
+      }
+    },
+    {
+      "id": "JW-009",
+      "name": "Hoop (cubic zirconia)",
+      "category": "earrings",
+      "karat": 18,
+      "stone": "cubic zirconia",
+      "description": "18kt gold hoop set with cubic zirconia",
+      "gold_weight_g": 5.3,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 3000,
+      "stock": {
+        "one_size": 0
+      }
+    },
+    {
+      "id": "JW-010",
+      "name": "Chandelier Drop",
+      "category": "earrings",
+      "karat": 22,
+      "stone": "none",
+      "description": "22kt gold chandelier drop",
+      "gold_weight_g": 2.7,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 0,
+      "stock": {
+        "one_size": 3
+      }
+    },
+    {
+      "id": "JW-011",
+      "name": "Jhumka Drop (cubic zirconia)",
+      "category": "earrings",
+      "karat": 22,
+      "stone": "cubic zirconia",
+      "description": "22kt gold jhumka drop set with cubic zirconia",
+      "gold_weight_g": 4.4,
+      "making_charge_pct": 15,
+      "stone_price_lkr": 3000,
+      "stock": {
+        "one_size": 5
+      }
+    },
+    {
+      "id": "JW-012",
+      "name": "Hoop (moonstone)",
+      "category": "earrings",
+      "karat": 18,
+      "stone": "moonstone",
+      "description": "18kt gold hoop set with moonstone",
+      "gold_weight_g": 2.1,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 15000,
+      "stock": {
+        "one_size": 5
+      }
+    },
+    {
+      "id": "JW-013",
+      "name": "Button (pearl)",
+      "category": "earrings",
+      "karat": 22,
+      "stone": "pearl",
+      "description": "22kt gold button set with pearl",
+      "gold_weight_g": 3.3,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "one_size": 0
+      }
+    },
+    {
+      "id": "JW-014",
+      "name": "Stud (pearl)",
+      "category": "earrings",
+      "karat": 22,
+      "stone": "pearl",
+      "description": "22kt gold stud set with pearl",
+      "gold_weight_g": 4.9,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "one_size": 0
+      }
+    },
+    {
+      "id": "JW-015",
+      "name": "Chandelier Drop (cubic zirconia)",
+      "category": "earrings",
+      "karat": 18,
+      "stone": "cubic zirconia",
+      "description": "18kt gold chandelier drop set with cubic zirconia",
+      "gold_weight_g": 4.2,
+      "making_charge_pct": 15,
+      "stone_price_lkr": 3000,
+      "stock": {
+        "one_size": 2
+      }
+    },
+    {
+      "id": "JW-016",
+      "name": "Button (pearl)",
+      "category": "earrings",
+      "karat": 22,
+      "stone": "pearl",
+      "description": "22kt gold button set with pearl",
+      "gold_weight_g": 2.6,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "one_size": 5
+      }
+    },
+    {
+      "id": "JW-017",
+      "name": "Beaded Chain (cubic zirconia)",
+      "category": "necklace",
+      "karat": 18,
+      "stone": "cubic zirconia",
+      "description": "18kt gold beaded chain set with cubic zirconia",
+      "gold_weight_g": 24.5,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 3000,
+      "stock": {
+        "16in": 0,
+        "18in": 1,
+        "20in": 2
+      }
+    },
+    {
+      "id": "JW-018",
+      "name": "Chain (ruby)",
+      "category": "necklace",
+      "karat": 22,
+      "stone": "ruby",
+      "description": "22kt gold chain set with ruby",
+      "gold_weight_g": 29.0,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 45000,
+      "stock": {
+        "16in": 3,
+        "18in": 0,
+        "20in": 3
+      }
+    },
+    {
+      "id": "JW-019",
+      "name": "Beaded Chain",
+      "category": "necklace",
+      "karat": 22,
+      "stone": "none",
+      "description": "22kt gold beaded chain",
+      "gold_weight_g": 21.4,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 0,
+      "stock": {
+        "16in": 1,
+        "18in": 0,
+        "20in": 3
+      }
+    },
+    {
+      "id": "JW-020",
+      "name": "Beaded Chain (pearl)",
+      "category": "necklace",
+      "karat": 18,
+      "stone": "pearl",
+      "description": "18kt gold beaded chain set with pearl",
+      "gold_weight_g": 15.1,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "16in": 0,
+        "18in": 1,
+        "20in": 1
+      }
+    },
+    {
+      "id": "JW-021",
+      "name": "Pendant Necklace (ruby)",
+      "category": "necklace",
+      "karat": 18,
+      "stone": "ruby",
+      "description": "18kt gold pendant necklace set with ruby",
+      "gold_weight_g": 27.3,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 45000,
+      "stock": {
+        "16in": 0,
+        "18in": 5,
+        "20in": 2
+      }
+    },
+    {
+      "id": "JW-022",
+      "name": "Pendant Necklace",
+      "category": "necklace",
+      "karat": 18,
+      "stone": "none",
+      "description": "18kt gold pendant necklace",
+      "gold_weight_g": 22.5,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 0,
+      "stock": {
+        "16in": 1,
+        "18in": 3,
+        "20in": 3
+      }
+    },
+    {
+      "id": "JW-023",
+      "name": "Beaded Chain (moonstone)",
+      "category": "necklace",
+      "karat": 18,
+      "stone": "moonstone",
+      "description": "18kt gold beaded chain set with moonstone",
+      "gold_weight_g": 24.6,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 15000,
+      "stock": {
+        "16in": 5,
+        "18in": 1,
+        "20in": 2
+      }
+    },
+    {
+      "id": "JW-024",
+      "name": "Collar (cubic zirconia)",
+      "category": "necklace",
+      "karat": 22,
+      "stone": "cubic zirconia",
+      "description": "22kt gold collar set with cubic zirconia",
+      "gold_weight_g": 27.8,
+      "making_charge_pct": 15,
+      "stone_price_lkr": 3000,
+      "stock": {
+        "16in": 0,
+        "18in": 0,
+        "20in": 0
+      }
+    },
+    {
+      "id": "JW-025",
+      "name": "Plain Bangle",
+      "category": "bangle",
+      "karat": 22,
+      "stone": "none",
+      "description": "22kt gold plain bangle",
+      "gold_weight_g": 24.7,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 0,
+      "stock": {
+        "2.4": 3,
+        "2.6": 0,
+        "2.8": 0
+      }
+    },
+    {
+      "id": "JW-026",
+      "name": "Carved Bangle",
+      "category": "bangle",
+      "karat": 18,
+      "stone": "none",
+      "description": "18kt gold carved bangle",
+      "gold_weight_g": 11.7,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 0,
+      "stock": {
+        "2.4": 1,
+        "2.6": 0,
+        "2.8": 3
+      }
+    },
+    {
+      "id": "JW-027",
+      "name": "Twisted Bangle (ruby)",
+      "category": "bangle",
+      "karat": 22,
+      "stone": "ruby",
+      "description": "22kt gold twisted bangle set with ruby",
+      "gold_weight_g": 15.4,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 45000,
+      "stock": {
+        "2.4": 5,
+        "2.6": 3,
+        "2.8": 3
+      }
+    },
+    {
+      "id": "JW-028",
+      "name": "Twisted Bangle (moonstone)",
+      "category": "bangle",
+      "karat": 18,
+      "stone": "moonstone",
+      "description": "18kt gold twisted bangle set with moonstone",
+      "gold_weight_g": 30.2,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 15000,
+      "stock": {
+        "2.4": 0,
+        "2.6": 0,
+        "2.8": 5
+      }
+    },
+    {
+      "id": "JW-029",
+      "name": "Twisted Bangle (moonstone)",
+      "category": "bangle",
+      "karat": 22,
+      "stone": "moonstone",
+      "description": "22kt gold twisted bangle set with moonstone",
+      "gold_weight_g": 20.3,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 15000,
+      "stock": {
+        "2.4": 5,
+        "2.6": 5,
+        "2.8": 5
+      }
+    },
+    {
+      "id": "JW-030",
+      "name": "Twisted Bangle",
+      "category": "bangle",
+      "karat": 18,
+      "stone": "none",
+      "description": "18kt gold twisted bangle",
+      "gold_weight_g": 28.2,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 0,
+      "stock": {
+        "2.4": 0,
+        "2.6": 0,
+        "2.8": 0
+      }
+    },
+    {
+      "id": "JW-031",
+      "name": "Carved Bangle (pearl)",
+      "category": "bangle",
+      "karat": 22,
+      "stone": "pearl",
+      "description": "22kt gold carved bangle set with pearl",
+      "gold_weight_g": 20.5,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "2.4": 2,
+        "2.6": 0,
+        "2.8": 0
+      }
+    },
+    {
+      "id": "JW-032",
+      "name": "Plain Bangle (moonstone)",
+      "category": "bangle",
+      "karat": 18,
+      "stone": "moonstone",
+      "description": "18kt gold plain bangle set with moonstone",
+      "gold_weight_g": 26.3,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 15000,
+      "stock": {
+        "2.4": 0,
+        "2.6": 0,
+        "2.8": 0
+      }
+    },
+    {
+      "id": "JW-033",
+      "name": "Leaf Pendant (moonstone)",
+      "category": "pendant",
+      "karat": 22,
+      "stone": "moonstone",
+      "description": "22kt gold leaf pendant set with moonstone",
+      "gold_weight_g": 2.1,
+      "making_charge_pct": 15,
+      "stone_price_lkr": 15000,
+      "stock": {
+        "one_size": 0
+      }
+    },
+    {
+      "id": "JW-034",
+      "name": "Lotus Pendant (ruby)",
+      "category": "pendant",
+      "karat": 22,
+      "stone": "ruby",
+      "description": "22kt gold lotus pendant set with ruby",
+      "gold_weight_g": 5.9,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 45000,
+      "stock": {
+        "one_size": 2
+      }
+    },
+    {
+      "id": "JW-035",
+      "name": "Star Pendant (blue sapphire)",
+      "category": "pendant",
+      "karat": 22,
+      "stone": "blue sapphire",
+      "description": "22kt gold star pendant set with blue sapphire",
+      "gold_weight_g": 4.3,
+      "making_charge_pct": 15,
+      "stone_price_lkr": 120000,
+      "stock": {
+        "one_size": 0
+      }
+    },
+    {
+      "id": "JW-036",
+      "name": "Heart Pendant (ruby)",
+      "category": "pendant",
+      "karat": 22,
+      "stone": "ruby",
+      "description": "22kt gold heart pendant set with ruby",
+      "gold_weight_g": 5.8,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 45000,
+      "stock": {
+        "one_size": 5
+      }
+    },
+    {
+      "id": "JW-037",
+      "name": "Lotus Pendant (blue sapphire)",
+      "category": "pendant",
+      "karat": 18,
+      "stone": "blue sapphire",
+      "description": "18kt gold lotus pendant set with blue sapphire",
+      "gold_weight_g": 3.9,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 120000,
+      "stock": {
+        "one_size": 0
+      }
+    },
+    {
+      "id": "JW-038",
+      "name": "Heart Pendant (pearl)",
+      "category": "pendant",
+      "karat": 18,
+      "stone": "pearl",
+      "description": "18kt gold heart pendant set with pearl",
+      "gold_weight_g": 1.3,
+      "making_charge_pct": 8,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "one_size": 5
+      }
+    },
+    {
+      "id": "JW-039",
+      "name": "Lotus Pendant (ruby)",
+      "category": "pendant",
+      "karat": 22,
+      "stone": "ruby",
+      "description": "22kt gold lotus pendant set with ruby",
+      "gold_weight_g": 5.7,
+      "making_charge_pct": 10,
+      "stone_price_lkr": 45000,
+      "stock": {
+        "one_size": 3
+      }
+    },
+    {
+      "id": "JW-040",
+      "name": "Star Pendant (pearl)",
+      "category": "pendant",
+      "karat": 18,
+      "stone": "pearl",
+      "description": "18kt gold star pendant set with pearl",
+      "gold_weight_g": 1.4,
+      "making_charge_pct": 12,
+      "stone_price_lkr": 12000,
+      "stock": {
+        "one_size": 1
+      }
+    }
+  ]
+}

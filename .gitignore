@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+evals/results/
+*.log
+.DS_Store
+*.db
+data/store_catalog.json
+.env.*
+!.env.example
+*.backup*
+.idea/
+.vscode/
