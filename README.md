@@ -1,5 +1,7 @@
 # Multilingual AI Ordering Assistant for Jewellery Stores
 
+[![tests](https://github.com/Sasmitha000/multilingual-jewellery-ordering-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/Sasmitha000/multilingual-jewellery-ordering-agent/actions/workflows/tests.yml)
+
 A tool-using AI agent that answers customer questions and prepares **draft orders** for jewellery stores,
 in **English, Sinhala, Tamil and Singlish**. It plugs into a store's **website (chat widget)** and reads the
 store's **WooCommerce** catalogue. A **WhatsApp** (Cloud API) channel uses the same agent.
