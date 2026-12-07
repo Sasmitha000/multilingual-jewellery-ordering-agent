@@ -202,7 +202,8 @@ class ChatService:
             handoffs_before = len(s.runner.handoffs)
             try:
                 turn = s.agent.reply(text)
-            except LLMError:
+            except LLMError as exc:
+                print(f"[assistant] AI request failed ({channel}): {exc}", flush=True)
                 s.agent.provider.rollback(mark)
                 last_id = self._log(channel, user_id, "bot", ERROR_REPLY)
                 return Reply(ERROR_REPLY, last_id=last_id)
