@@ -2,12 +2,18 @@
 
 [![tests](https://github.com/Sasmitha000/multilingual-jewellery-ordering-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/Sasmitha000/multilingual-jewellery-ordering-agent/actions/workflows/tests.yml)
 
+**▶ Demo video:** [watch on YouTube](https://youtu.be/Ggvp98m9CH4)
+
+[![Demo video](https://img.youtube.com/vi/Ggvp98m9CH4/hqdefault.jpg)](https://youtu.be/Ggvp98m9CH4)
+
+*The products and prices in the demo are sample data, not a real store.*
+
 A tool-using AI agent that answers customer questions and prepares **draft orders** for jewellery stores,
 in **English, Sinhala, Tamil and Singlish**. It plugs into a store's **website (chat widget)** and reads the
 store's **WooCommerce** catalogue. A **WhatsApp** (Cloud API) channel uses the same agent.
 
 > **Status:** the agent, evaluation suite, web server, website chat widget and staff inbox are built and
-> tested end to end on a local demo store (66 offline unit tests). The WhatsApp channel and WooCommerce sync are
+> tested end to end on a local demo store (68 offline unit tests). The WhatsApp channel and WooCommerce sync are
 > built and unit-tested; WhatsApp has received live messages through Meta's webhook, and a full live reply test
 > is pending. Not yet piloted with a real store. No real customer data is in this repository.
 
